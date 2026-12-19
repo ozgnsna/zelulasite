@@ -57,15 +57,6 @@ type HeroBannerDef = {
 
 const HERO_BANNER_DEFS: HeroBannerDef[] = [
   {
-    id: "29-ekim",
-    imageSrc: "/hero-banner-29-ekim.webp",
-    width: 1024,
-    height: 576,
-    alt: "Zelula — 29 Ekim Cumhuriyet Bayramı; rozet broş koleksiyonu",
-    href: "/kategori/bros",
-    objectPosition: "center center",
-  },
-  {
     id: "saat-koleksiyonu",
     imageSrc: "/hero-banner-saat.webp",
     width: 1024,
@@ -91,42 +82,6 @@ const HERO_BANNER_DEFS: HeroBannerDef[] = [
     alt: "Zelula — Su Yolu Kolye Koleksiyonu; zirkon taşlı paslanmaz çelik kolye",
     href: "/urunler/lumiere-stream-zirkon-tasl-gumus-renk-celik-su-yolu-koly",
     productName: "Lumière Stream Zirkon Taşlı Gümüş Renk Çelik Su Yolu Kolye",
-    objectPosition: "left center",
-  },
-  {
-    id: "baligin-isiltisi",
-    imageSrc: "/hero-banner-baligin-isiltisi.webp",
-    width: 1024,
-    height: 682,
-    alt: "Zelula — Balığın Işıltısı; Zelula Artisan Fish Küpe",
-    href: "/urunler/zelula-artisan-fish-kupe",
-    objectPosition: "left center",
-  },
-  {
-    id: "gold",
-    imageSrc: "/hero-banner-gold.webp",
-    width: 1024,
-    height: 576,
-    alt: "Zelula — Taktığınızda fark edilen detaylar; plaj ve inci kolye koleksiyonu",
-    href: "/urunler",
-    objectPosition: "left center",
-  },
-  {
-    id: "pearl",
-    imageSrc: "/hero-banner-pearl.webp",
-    width: 1024,
-    height: 576,
-    alt: "Zelula — Taktığınızda fark edilen detaylar; altın takı koleksiyonu",
-    href: "/urunler",
-    objectPosition: "left center",
-  },
-  {
-    id: "collection",
-    imageSrc: "/hero-banner-collection.webp",
-    width: 1024,
-    height: 576,
-    alt: "Zelula Kids — Hayal gücü kadar renkli; çocuk kolye koleksiyonu",
-    href: "/urunler",
     objectPosition: "left center",
   },
 ];
