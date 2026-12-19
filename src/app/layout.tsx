@@ -8,6 +8,7 @@ import { COOKIE_CONSENT_STORAGE_KEY } from "@/lib/cookies/consent";
 import { Footer } from "@/components/Footer";
 import { AnnouncementBar } from "@/components/AnnouncementBar";
 import { StorefrontSiteChrome } from "@/components/StorefrontSiteChrome";
+import { Snowfall } from "@/components/seasonal/Snowfall";
 import { Toaster } from "sonner";
 import { AnalyticsProvider } from "@/components/analytics/AnalyticsProvider";
 import { GoogleAnalyticsLoader } from "@/components/analytics/GoogleAnalyticsLoader";
@@ -130,6 +131,7 @@ export default async function RootLayout({
         )}
         <div className="flex-1">{children}</div>
         {isAdminRoute ? null : <Footer />}
+        {isAdminRoute ? null : <Snowfall />}
         <Toaster richColors position="top-right" />
         <CookieBanner />
         <AddToCartShareHost />
