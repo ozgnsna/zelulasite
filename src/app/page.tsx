@@ -57,6 +57,15 @@ type HeroBannerDef = {
 
 const HERO_BANNER_DEFS: HeroBannerDef[] = [
   {
+    id: "yilbasi",
+    imageSrc: "/hero-banner-yilbasi.webp",
+    width: 2200,
+    height: 1257,
+    alt: "Zelula — Hoş Geldin 2027; yılbaşı broş ve küpe ürünleri",
+    href: "/urunler?q=Yılbaşı",
+    objectPosition: "center center",
+  },
+  {
     id: "saat-koleksiyonu",
     imageSrc: "/hero-banner-saat.webp",
     width: 1024,
