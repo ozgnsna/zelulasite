@@ -1,5 +1,5 @@
 /** Sepet ve checkout’ta ücretsiz kargo için ara toplam eşiği (TRY). */
-export const FREE_SHIPPING_THRESHOLD_TRY = 1000;
+export const FREE_SHIPPING_THRESHOLD_TRY = 899;
 
 /** Eşik altı fiziksel siparişlerde uygulanan sabit kargo ücreti (TRY). */
 export const STANDARD_SHIPPING_FEE_TRY = 149.9;
