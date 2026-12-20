@@ -118,7 +118,7 @@ export function resolveListingCopy(input: {
 
 function freeShippingFallbackClause(): string {
   const amount = FREE_SHIPPING_THRESHOLD_TRY.toLocaleString("tr-TR");
-  return `${amount}₺ üzeri ücretsiz kargo.`;
+  return `${amount} TL ve üzeri ücretsiz kargo.`;
 }
 
 export function categoryFallbackDescription(name: string): string {
