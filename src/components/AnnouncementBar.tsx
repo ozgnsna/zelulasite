@@ -32,7 +32,7 @@ function getReducedMotion() {
 
 function buildTickerMessages(liveShipping: boolean) {
   const threshold = FREE_SHIPPING_THRESHOLD_TRY.toLocaleString("tr-TR");
-  const freeShippingLine = `₺${threshold} üzeri ücretsiz kargo`;
+  const freeShippingLine = `${threshold} TL ve üzeri ücretsiz kargo`;
 
   if (isBayramShippingPause()) {
     return getBayramAnnouncementMessages(freeShippingLine);
