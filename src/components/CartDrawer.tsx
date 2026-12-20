@@ -115,7 +115,7 @@ export function CartDrawer({
   const shippingMessage =
     shippingRemaining > 0
       ? `Sadece ${formatTry(shippingRemaining)} daha ekle → ücretsiz kargo`
-      : `₺${FREE_SHIPPING_THRESHOLD_TRY.toLocaleString("tr-TR")} üzeri ücretsiz kargo avantajın aktif`;
+      : `${FREE_SHIPPING_THRESHOLD_TRY.toLocaleString("tr-TR")} TL ve üzeri ücretsiz kargo avantajın aktif`;
   const upsellTopTwo = upsellItems.slice(0, 2);
   const timerText = useMemo(() => {
     const minute = Math.floor(holdSecondsLeft / 60)
