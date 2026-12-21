@@ -68,7 +68,7 @@ export default async function CartPage({
   }));
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
+    <main className="mx-auto max-w-5xl px-4 py-4 sm:px-6 sm:py-14">
       <h1 className="font-serif text-3xl font-light text-stone-900 sm:text-4xl">Sepet</h1>
       {sp.iptal ? (
         <p className="mt-4 rounded-xl border border-[#e8dfd3] bg-[#faf8f5] px-4 py-3 text-sm font-light text-stone-800">
@@ -96,20 +96,22 @@ export default async function CartPage({
           </Link>
         </div>
       ) : (
-        <div className="mt-8 space-y-8">
-          <CartFreeShippingBar subtotal={subtotal} />
-
-          <div className="grid gap-8 lg:grid-cols-[3fr_2fr] lg:items-start lg:gap-10">
-            <div className="space-y-6 rounded-2xl border border-[#e8dccb]/85 bg-[linear-gradient(180deg,#fffdfb_0%,#f6f0e6_100%)] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] sm:p-7">
-              <div className="flex flex-wrap items-end justify-between gap-2 border-b border-[#e8dccb]/80 pb-4">
-                <div>
-                  <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-stone-500">Sepet özeti</p>
-                  <p className="mt-1 font-serif text-lg text-stone-900">
-                    {lineCount} ürün · {formatTry(subtotal)}
-                  </p>
-                </div>
-              </div>
-              <ul className="space-y-5">
+        <div className="mt-4 grid min-w-0 gap-4 lg:mt-8 lg:grid-cols-[3fr_2fr] lg:items-start lg:gap-8">
+          <div className="min-w-0">
+            <details className="group rounded-2xl border border-[#e8dccb] bg-[#fffdfb] p-4">
+              <summary className="cursor-pointer text-sm text-stone-800">
+                <span className="font-semibold">Sepetim ({lineCount})</span>
+                <span className="float-right text-xs underline underline-offset-4 group-open:hidden">Düzenle</span>
+                <span className="mt-2 block break-words">
+                  {lines[0]?.product.name}{lines[0]?.variantLabel ? ' · ' + lines[0].variantLabel : ''}
+                  {lines.length > 1 ? ' +' + (lines.length - 1) + ' ürün' : ''}
+                </span>
+                <span className="mt-2 flex flex-wrap justify-between gap-1 text-xs text-stone-600">
+                  <span>Ara toplam {formatTry(subtotal)}</span>
+                  <span>{shippingCost === 0 ? 'Ücretsiz kargo' : 'Kargo ' + formatTry(shippingCost)}</span>
+                </span>
+              </summary>
+              <ul className="mt-4 space-y-3 max-sm:[&>li]:flex-col max-sm:[&>li]:gap-2 max-sm:[&>li]:p-3">
                 {lines.map((line) => (
                   <CartLineControls
                     key={`${line.product.id}::${line.variantId ?? ""}`}
@@ -134,13 +136,10 @@ export default async function CartPage({
                   />
                 ))}
               </ul>
-
-              <CartUpsellStrip items={upsellItems} />
-
-              <p className="text-[12px] text-stone-600">Bugün birçok kişi bu ürünü tercih etti</p>
-            </div>
-
-            <div className="lg:sticky lg:top-24 lg:self-start">
+            </details>
+            <div className="mt-4 hidden lg:block"><CartFreeShippingBar subtotal={subtotal} /></div>
+          </div>
+          <div className="min-w-0">
               <CheckoutForm
                 subtotal={subtotal}
                 shippingCost={shippingCost}
@@ -165,7 +164,7 @@ export default async function CartPage({
                 }))}
               />
             </div>
-          </div>
+          <div className="min-w-0 pb-32 lg:col-span-2 lg:pb-0"><CartUpsellStrip items={upsellItems} /></div>
         </div>
       )}
     </main>
