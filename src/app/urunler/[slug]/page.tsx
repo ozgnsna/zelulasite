@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { Check, MessageCircle, Sparkles } from "lucide-react";
+import { CreditCard, MessageCircle, Sparkles } from "lucide-react";
+import { computeShippingFeeTry, FREE_SHIPPING_THRESHOLD_TRY } from "@/lib/free-shipping";
 import { AddToCartButton } from "@/components/AddToCartButton";
 import { ProductStickyBuyBar } from "@/components/product/ProductStickyBuyBar";
 import { ProductReferralShare } from "@/components/referral/ProductReferralShare";
@@ -139,6 +140,8 @@ export default async function ProductPage({ params, searchParams }: Props) {
       : null;
   const materialLabel = product.material?.trim() ?? "";
   const isOutOfStock = stockQty < 1;
+  const physical = product.product_kind !== "gift_card";
+  const singleShipping = computeShippingFeeTry(priceNum, { hasPhysicalItems: physical });
   const isStockOne = stockQty === 1;
   const isLowStockBand = stockQty >= 2 && stockQty <= 3;
   const supportMessage = "Merhaba, Zelula’daki bir ürün hakkında bilgi almak istiyorum ✨";
@@ -177,7 +180,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
     />
   );
   return (
-    <main className="container-premium pb-28 pt-8 sm:pb-16 sm:pt-10">
+    <main className="container-premium pb-44 pt-5 sm:pt-10 md:pb-16">
       {isInactivePreview ? (
         <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
           <span className="font-semibold">Admin önizleme:</span> Bu ürün vitrinde pasif. Ziyaretçiler bu sayfayı görmez.
@@ -315,14 +318,18 @@ export default async function ProductPage({ params, searchParams }: Props) {
                 <span className="inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-medium text-emerald-800">
                   {formatTry(discountAmount)} indirim
                 </span>
-              ) : (
-                <span className="inline-flex rounded-full border border-[#eadfce] bg-[#faf7f2] px-2.5 py-1 text-[11px] font-medium text-stone-600">
-                  Bugüne özel fiyat
-                </span>
+              ) : null}
+              {physical && !isOutOfStock && (
+                singleShipping === 0 ? (
+                  <p className="text-sm font-medium text-emerald-800">Ücretsiz kargo</p>
+                ) : (
+                  <div className="space-y-1 text-sm text-stone-700">
+                    <p>Kargo {formatTry(singleShipping)} · <strong>Tek ürünle toplam {formatTry(priceNum + singleShipping)}</strong></p>
+                    <p className="text-xs text-emerald-800">{formatTry(FREE_SHIPPING_THRESHOLD_TRY)} ve üzeri siparişlerde kargo ücretsiz</p>
+                  </div>
+                )
               )}
             </div>
-
-            <ProductPdpShippingCard promise={shippingPromise} />
 
             {variants.length > 0 ? <ProductSizeSelector title="Ölçü" /> : null}
 
@@ -336,7 +343,6 @@ export default async function ProductPage({ params, searchParams }: Props) {
               tone="luxury"
               label="Şimdi satın al"
               secondaryLabel="Sepete Ekle"
-              helperText="Sana özel güvenli ödeme; siparişin özenle hazırlanır."
               redirectAfterAdd="/sepet"
               productSlug={product.slug}
               className="[&_button]:w-full [&_button]:py-4 [&_button]:text-sm [&_button]:font-bold [&_button]:transition [&_button]:duration-150 [&_button]:ease-in-out [&_button:hover]:scale-[1.01] [&_button:hover]:shadow-[0_14px_28px_rgba(30,24,18,0.24)]"
@@ -362,20 +368,13 @@ export default async function ProductPage({ params, searchParams }: Props) {
               />
             ) : null}
 
-            <ul className="space-y-2.5 text-[12px] leading-relaxed text-stone-800">
-              <li className="flex items-center gap-2">
-                <Check className="size-4 shrink-0 text-[#b8945f]" strokeWidth={1.8} aria-hidden />
-                Güvenli ödeme
-              </li>
-              <li className="flex items-center gap-2">
-                <Check className="size-4 shrink-0 text-[#b8945f]" strokeWidth={1.8} aria-hidden />
-                Hızlı kargo
-              </li>
-              <li className="flex items-center gap-2">
-                <Check className="size-4 shrink-0 text-[#b8945f]" strokeWidth={1.8} aria-hidden />
-                Kolay iade
-              </li>
-            </ul>
+            {!isOutOfStock && (
+              <p className="flex items-center gap-2 text-xs text-stone-700">
+                <CreditCard className="size-4 shrink-0 text-[#87683a]" aria-hidden />
+                Kart veya havale / EFT ile ödeme
+              </p>
+            )}
+            {physical && !isOutOfStock && <ProductPdpShippingCard promise={shippingPromise} />}
 
             {stockQty > 0 ? (
               <p
