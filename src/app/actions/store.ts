@@ -84,14 +84,14 @@ function safeLegalUserAgent(h: Headers): string | null {
 const LEGAL_CHECKOUT_ACK_ERROR =
   "Devam etmek için mesafeli satış sözleşmesi, ön bilgilendirme formu ve gizlilik politikasını onaylamalısınız.";
 
-export type AddToCartResult = { ok: true } | { ok: false; error: string };
+export type AddToCartResult = { ok: true; reused?: boolean } | { ok: false; error: string };
 
 /** Aynı satır = aynı ürün + aynı varyant (varyantsızsa variantId boş). */
 function sameCartLine(item: CartItem, productId: string, variantId?: string): boolean {
   return item.productId === productId && (item.variantId ?? "") === (variantId ?? "");
 }
 
-export async function addToCart(productId: string, variantId?: string): Promise<AddToCartResult> {
+export async function addToCart(productId: string, variantId?: string, intent?: "buy-now"): Promise<AddToCartResult> {
   try {
   await reconcileCartCookie();
   const cart = await getCartItems();
@@ -142,6 +142,9 @@ export async function addToCart(productId: string, variantId?: string): Promise<
   }
   const existing = cart.find((i) => sameCartLine(i, productId, chosenVariantId));
   const currentQty = existing?.quantity ?? 0;
+  if (intent === "buy-now" && currentQty > 0 && currentQty <= stock) {
+    return { ok: true, reused: true };
+  }
   if (currentQty + 1 > stock) {
     revalidatePath("/sepet");
     revalidatePath("/");
