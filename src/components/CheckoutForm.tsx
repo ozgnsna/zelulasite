@@ -4,7 +4,7 @@ import { useCallback, useMemo, useRef, useState, useTransition } from "react";
 import { previewGiftCard } from "@/app/actions/gift-card-redeem";
 import { createCheckout, previewPromoDiscount } from "@/app/actions/store";
 import type { AnalyticsItem } from "@/lib/analytics";
-import { trackBeginCheckout, trackCouponUsage, trackInstagramClick } from "@/lib/analytics";
+import { trackBeginCheckout, trackCheckoutStep, trackCouponUsage, trackInstagramClick } from "@/lib/analytics";
 import { formatTry } from "@/lib/money";
 import { ZELULA_PUAN_PER_100_TRY } from "@/lib/loyalty/constants";
 import type { SavedAddress } from "@/lib/types";
@@ -30,6 +30,7 @@ const EMPTY_SAVED_ADDRESSES: SavedAddress[] = [];
 const CHECKOUT_CLIENT_HANDOFF_DEBUG = process.env.NEXT_PUBLIC_CHECKOUT_DEBUG === "1";
 
 export function CheckoutForm({
+  hasPhysicalItems = true,
   disabled,
   items,
   subtotal,
@@ -48,6 +49,7 @@ export function CheckoutForm({
 }: {
   disabled?: boolean;
   items: AnalyticsItem[];
+  hasPhysicalItems?: boolean;
   subtotal: number;
   shippingCost: number;
   shippingRemaining: number;
@@ -200,15 +202,38 @@ export function CheckoutForm({
   const showPhoneSoftError = phoneSubmitAttempted && !phoneValid;
   const legalAllAccepted = acceptDistanceSales && acceptPreContractInfo && acceptKvkkConsent;
   const submitDisabled = Boolean(disabled || pending || !legalAllAccepted);
+  const tracked = useRef(new Set<string>());
+  const basket = items.map(i => [i.product_id, i.quantity].join(":")).sort().join("|");
+  function recordStep(step: "begin" | "shipping" | "card" | "bank_transfer") {
+    const key = basket + "/" + step;
+    if (!basket || disabled || tracked.current.has(key)) return;
+    tracked.current.add(key);
+    if (step === "begin") trackBeginCheckout(items);
+    else trackCheckoutStep(items, step);
+  }
+  function recordDelivery() {
+    if (hasPhysicalItems && tracked.current.has(basket + "/begin") && phoneValid &&
+        dName.trim() && city && district && dPostal.trim() && dLine.trim()) {
+      recordStep("shipping");
+    }
+  }
 
   return (
     <>
       <form
         id="checkout-form"
+        onChangeCapture={() => recordStep("begin")}
+        onClickCapture={(event) => {
+          if (event.target instanceof Element && event.target.closest("button,input,select,textarea")) {
+            recordStep("begin");
+          }
+        }}
+        onBlurCapture={recordDelivery}
         ref={formRootRef}
         className="checkout-panel zl-shimmer flex flex-col rounded-2xl border border-[#e8dccb]/90 bg-[linear-gradient(180deg,#fffdfb_0%,#fbf8f3_100%)] shadow-[0_12px_30px_rgba(62,52,38,0.08)]"
         onSubmit={(e) => {
           e.preventDefault();
+          recordStep("begin");
           setError(null);
           setSuccessHint(null);
           setPhoneSubmitAttempted(false);
@@ -233,7 +258,8 @@ export function CheckoutForm({
             return;
           }
           setCheckoutHandoffUrlDebug(null);
-          trackBeginCheckout(items);
+          recordDelivery();
+          recordStep(paymentMethod);
           start(async () => {
             const r = await createCheckout(fd);
             const pmField = String(fd.get("payment_method") ?? "").trim();
@@ -440,6 +466,8 @@ export function CheckoutForm({
               <label className="mb-1.5 block text-xs font-medium text-stone-600">Posta Kodu</label>
               <input
                 name="postal_code"
+                inputMode="numeric"
+                aria-label="Posta kodu"
                 autoComplete="postal-code"
                 placeholder="Posta Kodu"
                 required

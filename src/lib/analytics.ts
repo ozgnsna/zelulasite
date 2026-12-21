@@ -1,6 +1,7 @@
 "use client";
 
 import { getCookieConsent } from "@/lib/cookies/consent";
+import { configureGoogleTags } from "@/lib/analytics/google-config";
 
 import { isAnalyticsExcludedPath } from "@/lib/analytics/excluded-path";
 import {
@@ -163,6 +164,7 @@ export function trackEvent(
 
     // Consent Mode v2: denied iken de gtag'e yazılır (cookieless / modeled).
     if (typeof window.gtag === "function") {
+      configureGoogleTags();
       window.gtag("event", name, params);
     }
 
@@ -202,6 +204,8 @@ function trackEcommerceEvent(
     currency?: "TRY";
     value?: number;
     items: AnalyticsItem[];
+    shipping_tier?: string;
+    payment_type?: string;
     transaction_id?: string;
     item_list_name?: string;
     item_list_id?: string;
@@ -230,6 +234,8 @@ function trackEcommerceEvent(
       item_list_id: params.item_list_id,
       tax: params.tax,
       shipping: params.shipping,
+      shipping_tier: params.shipping_tier,
+      payment_type: params.payment_type,
       items: ga4Items,
     };
 
@@ -239,6 +245,7 @@ function trackEcommerceEvent(
     }
 
     if (typeof window.gtag === "function") {
+      configureGoogleTags();
       window.gtag("event", name, ecommerce);
     }
 
@@ -251,8 +258,9 @@ function trackEcommerceEvent(
 }
 
 export function trackPageView(path: string) {
+  if (typeof window === "undefined") return;
   trackMetaPageView(path);
-  trackEvent("page_view", { page_path: path }, { dedupeKey: `pv:${path}`, dedupe: true });
+  trackEvent("page_view", { page_path: path });
 }
 
 export function trackViewItem(item: AnalyticsItem) {
@@ -264,7 +272,6 @@ export function trackViewItem(item: AnalyticsItem) {
       value: item.price * item.quantity,
       items: [item],
     },
-    { dedupeKey: `view_item:${item.product_id}`, dedupe: true },
   );
 }
 
@@ -312,6 +319,16 @@ export function trackBeginCheckout(items: AnalyticsItem[]) {
   );
 }
 
+export function trackCheckoutStep(items: AnalyticsItem[], step: "shipping" | "card" | "bank_transfer") {
+  const value = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const payload = { currency: "TRY" as const, value, items };
+  if (step === "shipping") {
+    trackEcommerceEvent("add_shipping_info", { ...payload, shipping_tier: "Standard" });
+  } else {
+    trackEcommerceEvent("add_payment_info", { ...payload, payment_type: step });
+  }
+}
+
 export function trackPurchase(params: {
   transaction_id: string;
   value: number;
@@ -343,6 +360,7 @@ export function trackPurchase(params: {
     };
 
     if (typeof window.gtag === "function") {
+      configureGoogleTags();
       window.gtag("event", "purchase", ecommerce);
     }
     if (analyticsConsentGranted()) {
