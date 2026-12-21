@@ -101,12 +101,12 @@ export function AddToCartButton({
   const runAdd = (thenRedirect?: string) => {
     if (!ensureVariantChosen()) return;
     start(async () => {
-      const res = await addToCart(productId, selectedVariantId ?? undefined);
+      const res = await addToCart(productId, selectedVariantId ?? undefined, thenRedirect ? "buy-now" : undefined);
       if (!res.ok) {
         toast.error("Sepete eklenemedi", { description: res.error, duration: 3200 });
         return;
       }
-      trackAddToCart({
+      if (!res.reused) trackAddToCart({
         product_id: productId,
         product_name: productName,
         price,
