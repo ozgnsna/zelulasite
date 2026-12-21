@@ -1,8 +1,10 @@
 import Link from "next/link";
+import { ProductImage } from "@/components/product/ProductImage";
+import { formatTry } from "@/lib/money";
 import type { Metadata } from "next";
 import { ProductCard } from "@/components/ProductCard";
 import { loadFavoriteUiContext } from "@/lib/account/favorite-context";
-import { getHomeData, getProductPageHrefByName, getHomeCategoryCards } from "@/lib/storefront";
+import { getHomeData, getProductPageHrefByName, getHomeCategoryCards, getProducts } from "@/lib/storefront";
 import { pickProductCoverImage } from "@/lib/products/cover-image";
 import { ViewItemListTracker } from "@/components/analytics/ViewItemListTracker";
 import { FadeIn } from "@/components/home/FadeIn";
@@ -111,9 +113,25 @@ async function buildHeroBanners() {
   }));
 }
 
+async function holidaySelection() {
+  // Retire the 2027 campaign at midnight in Istanbul after New Year's Day.
+  if (Date.now() >= Date.parse("2027-01-02T00:00:00+03:00")) return [];
+  const { products } = await getProducts({ q: "Yılbaşı", includeOutOfStock: false, page: 1, pageSize: 24 });
+  const available = products.flatMap(p => {
+    const image = pickProductCoverImage(p.product_images);
+    return image.url && Number(p.price) > 0 ? [{ p, image }] : [];
+  });
+  const picks: typeof available = [];
+  for (const category of ["kupe", "bros", "kupe", "bros"]) {
+    const index = available.findIndex(({ p }) => p.category?.slug === category || p.slug.endsWith("-" + category));
+    if (index >= 0) picks.push(...available.splice(index, 1));
+  }
+  return [...picks, ...available].slice(0, 4);
+}
+
 export default async function HomePage() {
-  const [{ bestSellers, newArrivals }, { isSignedIn, favoriteIds }, heroBanners, categoryCards] =
-    await Promise.all([getHomeData(), loadFavoriteUiContext(), buildHeroBanners(), getHomeCategoryCards()]);
+  const [{ bestSellers, newArrivals }, { isSignedIn, favoriteIds }, heroBanners, categoryCards, holiday] =
+    await Promise.all([getHomeData(), loadFavoriteUiContext(), buildHeroBanners(), getHomeCategoryCards(), holidaySelection()]);
 
   const newArrivalItems = newArrivals.map((p) => ({
     product_id: p.id,
@@ -146,7 +164,45 @@ export default async function HomePage() {
       <ViewItemListTracker listName="Homepage New Arrivals" listId="home_new_arrivals" items={newArrivalItems} />
       <ViewItemListTracker listName="Homepage Best Sellers" listId="home_best_sellers" items={bestSellerItems} />
 
-      <HomeHeroBannerCarousel banners={heroBanners} />
+      <HomeHeroBannerCarousel banners={holiday.length ? heroBanners : heroBanners.filter(b => b.id !== "yilbasi")} />
+
+      {holiday.length > 0 && (
+        <section aria-labelledby="holiday-title" className="container-premium py-5 sm:py-8">
+          <div className="rounded-3xl bg-[linear-gradient(120deg,#102f2b,#153e35_55%,#0d2825)] p-4 text-[#fffaf0] sm:p-7">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+              <div>
+                <p className="text-[10px] font-semibold tracking-[0.25em] text-[#f5d6ab]">✦ 2027 ✦</p>
+                <h2 id="holiday-title" className="mt-1 font-serif text-2xl sm:text-4xl">Yılbaşı seçkisi</h2>
+              </div>
+              <Link href="/urunler?q=Yılbaşı" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#fff7ea] px-4 text-sm font-medium text-[#16382f] hover:bg-white">
+                Tümünü gör <span aria-hidden>→</span>
+              </Link>
+            </div>
+            <div className="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-4 sm:gap-5">
+              {holiday.map(({ p, image }) => (
+                <Link key={p.id} href={`/urunler/${p.slug}`} className="group min-w-0 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4">
+                  <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-white">
+                    <ProductImage src={image.url} derivativeWidths={image.derivativeWidths} alt="" fill
+                      sizes="(max-width: 639px) 42vw, (max-width: 1280px) 22vw, 280px"
+                      className="object-contain motion-safe:transition-transform motion-safe:group-hover:scale-105" />
+                  </div>
+                  <p className="mt-2 line-clamp-2 min-h-10 text-sm leading-5 group-hover:underline">{p.name}</p>
+                  <p className="mt-1 text-sm font-semibold text-[#f5d6ab]">{formatTry(Number(p.price))}</p>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+      {categoryGridItems.length > 0 && (
+        <nav aria-label="Kategorilere hızlı erişim" className="container-premium flex flex-wrap justify-center gap-2 py-4">
+          {categoryGridItems.map(({ label, href }) => (
+            <Link key={href} href={href} className="inline-flex min-h-11 items-center rounded-full border border-[#d9cbb8] bg-white px-4 text-sm text-stone-800 hover:border-stone-600">
+              {label}
+            </Link>
+          ))}
+        </nav>
+      )}
 
       <FadeIn delay={0.02}>
         <section className="border-t border-[#ebe6df] bg-[#fffdfb] py-10 sm:py-16">
