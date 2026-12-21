@@ -142,6 +142,7 @@ export default async function CartPage({
           </div>
           <div className="min-w-0">
               <CheckoutForm
+                hasPhysicalItems={hasPhysicalItems}
                 subtotal={subtotal}
                 shippingCost={shippingCost}
                 shippingRemaining={shippingRemaining}

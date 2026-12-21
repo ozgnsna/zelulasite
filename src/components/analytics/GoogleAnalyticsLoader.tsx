@@ -1,6 +1,7 @@
 "use client";
 
 import Script from "next/script";
+import { configureGoogleTags } from "@/lib/analytics/google-config";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
@@ -95,30 +96,10 @@ export function GoogleAnalyticsLoader({
 
   useEffect(() => {
     if (!allow || adminPath) return;
-    if (typeof window.gtag !== "function") return;
-    if (ga) {
-      window.gtag("config", ga, { send_page_view: false });
-    }
-    if (ads) {
-      window.gtag("config", ads);
-    }
+    configureGoogleTags(ga, ads);
   }, [ga, ads, adminPath, allow]);
 
   if (!scriptId || adminPath || !allow) return null;
 
-  const initConfigs = [
-    ga ? `gtag('config','${ga}',{send_page_view:false});` : "",
-    ads ? `gtag('config','${ads}');` : "",
-  ]
-    .filter(Boolean)
-    .join("");
-
-  return (
-    <>
-      <Script src={`https://www.googletagmanager.com/gtag/js?id=${scriptId}`} strategy="afterInteractive" />
-      <Script id="gtag-init" strategy="afterInteractive">
-        {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag('js',new Date());${initConfigs}`}
-      </Script>
-    </>
-  );
+  return <Script src={`https://www.googletagmanager.com/gtag/js?id=${scriptId}`} strategy="afterInteractive" />;
 }

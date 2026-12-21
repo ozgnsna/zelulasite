@@ -50,7 +50,7 @@ export function ProductStickyBuyBar({
     <div className="fixed inset-x-0 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-[80] mx-auto w-[calc(100%-1rem)] max-w-md rounded-2xl border border-brand-gold/25 bg-[#fffdfb]/95 p-3 shadow-[0_12px_32px_rgba(45,37,33,0.14)] backdrop-blur-md md:hidden">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <p className="text-xs text-stone-500">Toplam</p>
+          <p className="text-xs text-stone-500">Ürün fiyatı</p>
           <p className="text-lg font-semibold text-brand-gold">{formatTry(price)}</p>
           <p className="text-[11px] text-stone-500">
             {isOutOfStock
