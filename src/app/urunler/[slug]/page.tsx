@@ -122,7 +122,11 @@ export default async function ProductPage({ params, searchParams }: Props) {
   const galleryExtras =
     isZodiacStoryProduct(slug, product.name) ? ZODIAC_GALLERY_EXTRAS : [];
   const galleryImages = normalizeProductImages(product.product_images);
-  const storyParagraphs = splitDescriptionParagraphs(product.full_description ?? "");
+  const storyParagraphs = splitDescriptionParagraphs(product.full_description ?? "").map((paragraph) =>
+    product.slug === "erkek-316l-kararmaz-celik-jubilee-model-gumus-renk-bileklik"
+      ? paragraph.replace("Ürün adındaki form dili, koleksiyon içinde kendine özgü bir yer tutar.", "")
+      : paragraph
+  ).filter(Boolean);
   const compareAt = product.compare_at_price ? Number(product.compare_at_price) : null;
   const priceNum = Number(product.price);
   const hasRealDiscount = Boolean(compareAt && compareAt > priceNum);
@@ -273,6 +277,12 @@ export default async function ProductPage({ params, searchParams }: Props) {
             />
           </div>
 
+          {product.slug === "erkek-316l-kararmaz-celik-jubilee-model-gumus-renk-bileklik" && (
+            <p className="mt-3 text-sm leading-relaxed text-stone-700">
+              Jubilee’nin iç içe geçen baklaları, gümüş renkli 316L çeliğe hareket katıyor.
+              Tek başına kullanabilir ya da çelik saatinin yanında aynı tonda sade bir yüzükle tamamlayabilirsin.
+            </p>
+          )}
           {isZodiacStoryProduct(slug, product.name) ? (
             <aside className="mt-8 max-w-xl border-l-[3px] border-brand-gold/60 bg-[#faf8f5]/90 px-5 py-5 sm:px-6 sm:py-5">
               <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-stone-500">Seçilmiş parça</p>

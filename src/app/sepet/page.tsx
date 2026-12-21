@@ -57,6 +57,7 @@ export default async function CartPage({
           price: Number(line.product.price),
         })),
         3,
+        shippingCost > 0 ? shippingRemaining : 0,
       );
   const upsellItems = upsellProducts.map((p) => ({
     id: p.id,
@@ -164,7 +165,9 @@ export default async function CartPage({
                 }))}
               />
             </div>
-          <div className="min-w-0 pb-32 lg:col-span-2 lg:pb-0"><CartUpsellStrip items={upsellItems} /></div>
+          <div className="min-w-0 pb-32 lg:col-span-2 lg:pb-0">
+            <CartUpsellStrip items={upsellItems} remaining={shippingCost > 0 ? shippingRemaining : 0} />
+          </div>
         </div>
       )}
     </main>

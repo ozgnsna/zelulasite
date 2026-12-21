@@ -19,7 +19,7 @@ export type CartUpsellItem = {
   stock: number;
 };
 
-export function CartUpsellStrip({ items }: { items: CartUpsellItem[] }) {
+export function CartUpsellStrip({ items, remaining = 0 }: { items: CartUpsellItem[]; remaining?: number }) {
   const router = useRouter();
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [, start] = useTransition();
@@ -30,7 +30,7 @@ export function CartUpsellStrip({ items }: { items: CartUpsellItem[] }) {
     <section className="rounded-2xl border border-[#ebe6df]/90 bg-[#fdfcfa] p-5 shadow-[0_8px_24px_rgba(62,52,38,0.05)] sm:p-6">
       <h2 className="font-serif text-lg font-light text-stone-900 sm:text-xl">Stilini tamamla</h2>
       <p className="mt-1 text-[12px] font-light leading-relaxed text-stone-600">
-        Senin için seçtik ✨
+        {remaining > 0 ? `Ücretsiz kargoya ${formatTry(remaining)} kaldı.` : "Sepetindeki parçalarla birlikte kullanabileceğin öneriler"}
       </p>
       <ul className="mt-5 grid gap-4 sm:grid-cols-3">
         {items.map((p) => (
@@ -46,6 +46,9 @@ export function CartUpsellStrip({ items }: { items: CartUpsellItem[] }) {
                 {p.name}
               </Link>
               <p className="text-xs font-light text-stone-600">{formatTry(p.price)}</p>
+              {remaining > 0 && p.price >= remaining && (
+                <p className="text-xs text-emerald-800">Bu ürünle kargo ücretsiz</p>
+              )}
               <button
                 type="button"
                 disabled={p.stock < 1 || pendingId === p.id}
