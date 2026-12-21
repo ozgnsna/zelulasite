@@ -299,87 +299,7 @@ export function CheckoutForm({
           });
         }}
       >
-        <div className="form-area flex flex-col space-y-6 px-6 pt-8 pb-24 sm:px-8 sm:pt-9 lg:px-7 lg:pb-6">
-          <section>
-            <h2 className="text-lg font-medium text-stone-900">Özet</h2>
-            <dl className="mt-3 space-y-2 text-sm">
-              <div className="flex justify-between text-stone-600">
-                <dt>Ürün ({lineCount})</dt>
-                <dd className="tabular-nums">{formatTry(subtotal)}</dd>
-              </div>
-              {loyaltyDiscount > 0 ? (
-                <div className="flex justify-between text-stone-600">
-                  <dt>Puan indirimi</dt>
-                  <dd className="tabular-nums">-{formatTry(loyaltyDiscount)}</dd>
-                </div>
-              ) : null}
-              {promoDiscount > 0 ? (
-                <div className="flex justify-between text-stone-600">
-                  <dt>Promo indirimi</dt>
-                  <dd className="tabular-nums">-{formatTry(promoDiscount)}</dd>
-                </div>
-              ) : null}
-              {giftDiscount > 0 ? (
-                <div className="flex justify-between text-stone-600">
-                  <dt>Hediye kartı{appliedGift?.last4 ? ` ····${appliedGift.last4}` : ""}</dt>
-                  <dd className="tabular-nums">-{formatTry(giftDiscount)}</dd>
-                </div>
-              ) : null}
-              <div className="flex justify-between text-stone-600">
-                <dt>Kargo</dt>
-                <dd className="tabular-nums">{shippingCost === 0 ? "Ücretsiz" : formatTry(shippingCost)}</dd>
-              </div>
-              <div className="flex justify-between border-t border-[#e8dccb] pt-3 text-xl font-semibold text-stone-900">
-                <dt>Toplam</dt>
-                <dd className="tabular-nums">{formatTry(payable)}</dd>
-              </div>
-            </dl>
-            <p className="mt-2 text-[12px] font-medium text-[#7a5f38]">
-              {shippingRemaining > 0
-                ? `Sadece ${formatTry(shippingRemaining)} daha ekle → ücretsiz kargo`
-                : "Ücretsiz kargo aktif"}
-            </p>
-            <p className="mt-1 text-[12px] text-stone-600">Bu alışverişten +{earnedPointsPreview} Zelula Puan kazanacaksın ✨</p>
-          </section>
-
-          <section className="space-y-3">
-            <h3 className="text-sm font-semibold text-stone-800">💳 Ödeme Türü</h3>
-            <input type="hidden" name="payment_method" value={paymentMethod} />
-            <div className="grid gap-2 sm:grid-cols-2">
-              <button
-                type="button"
-                onClick={() => setPaymentMethod("card")}
-                className={`rounded-xl border px-3 py-3 text-left text-sm transition ${
-                  paymentMethod === "card"
-                    ? "border-[#c6a15b] bg-[#faf4ea] text-stone-900 shadow-[0_1px_6px_rgba(198,161,91,0.2)]"
-                    : "border-stone-200 bg-white text-stone-700 hover:bg-stone-50"
-                }`}
-              >
-                <p className="font-semibold">Banka/Kredi Kartı</p>
-                <p className="mt-1 text-xs text-stone-500">Güvenli ödeme sağlayıcısı üzerinden online ödeme.</p>
-              </button>
-              <button
-                type="button"
-                onClick={() => setPaymentMethod("bank_transfer")}
-                className={`rounded-xl border px-3 py-3 text-left text-sm transition ${
-                  paymentMethod === "bank_transfer"
-                    ? "border-[#c6a15b] bg-[#faf4ea] text-stone-900 shadow-[0_1px_6px_rgba(198,161,91,0.2)]"
-                    : "border-stone-200 bg-white text-stone-700 hover:bg-stone-50"
-                }`}
-              >
-                <p className="font-semibold">Havale / EFT</p>
-                <p className="mt-1 text-xs text-stone-500">Sipariş sonrası IBAN bilgisi ile manuel transfer.</p>
-              </button>
-            </div>
-            {paymentMethod === "bank_transfer" ? (
-              <p className="rounded-lg border border-amber-200/80 bg-amber-50/80 px-3 py-2 text-xs text-amber-900">
-                Havale/EFT seçiminde siparişin oluşturulur; ödeme onayı admin panelinden işlenir.
-              </p>
-            ) : (
-              <PaymentTrustStrip variant="checkout" />
-            )}
-          </section>
-
+        <div className="form-area flex flex-col space-y-6 min-w-0 px-4 pt-5 pb-36 max-sm:[&_input]:text-base max-sm:[&_select]:text-base max-sm:[&_textarea]:text-base sm:px-8 sm:pt-9 lg:px-7 lg:pb-6">
           {resolvedAccountEmail ? (
             <section>
               <p className="text-[12px] text-stone-600">
@@ -789,10 +709,47 @@ export function CheckoutForm({
               </label>
             </section>
           </div>
-
+          <section className="space-y-3">
+            <h3 className="text-sm font-semibold text-stone-800">💳 Ödeme Türü</h3>
+            <input type="hidden" name="payment_method" value={paymentMethod} />
+            <div className="grid gap-2 sm:grid-cols-2">
+              <button
+                type="button"
+                onClick={() => setPaymentMethod("card")}
+                className={`rounded-xl border px-3 py-3 text-left text-sm transition ${
+                  paymentMethod === "card"
+                    ? "border-[#c6a15b] bg-[#faf4ea] text-stone-900 shadow-[0_1px_6px_rgba(198,161,91,0.2)]"
+                    : "border-stone-200 bg-white text-stone-700 hover:bg-stone-50"
+                }`}
+              >
+                <p className="font-semibold">Banka/Kredi Kartı</p>
+                <p className="mt-1 text-xs text-stone-500">Güvenli ödeme sağlayıcısı üzerinden online ödeme.</p>
+              </button>
+              <button
+                type="button"
+                onClick={() => setPaymentMethod("bank_transfer")}
+                className={`rounded-xl border px-3 py-3 text-left text-sm transition ${
+                  paymentMethod === "bank_transfer"
+                    ? "border-[#c6a15b] bg-[#faf4ea] text-stone-900 shadow-[0_1px_6px_rgba(198,161,91,0.2)]"
+                    : "border-stone-200 bg-white text-stone-700 hover:bg-stone-50"
+                }`}
+              >
+                <p className="font-semibold">Havale / EFT</p>
+                <p className="mt-1 text-xs text-stone-500">Sipariş sonrası IBAN bilgisi ile manuel transfer.</p>
+              </button>
+            </div>
+            {paymentMethod === "bank_transfer" ? (
+              <p className="rounded-lg border border-amber-200/80 bg-amber-50/80 px-3 py-2 text-xs text-amber-900">
+                Havale/EFT seçiminde siparişin oluşturulur; ödeme onayı admin panelinden işlenir.
+              </p>
+            ) : (
+              <PaymentTrustStrip variant="checkout" />
+            )}
+          </section>
           <div className="space-y-3">
-            <section className="space-y-3">
-              <h3 className="text-sm font-semibold text-stone-800">🎁 Zelula Puanlarını Kullan</h3>
+            <details className="rounded-xl border border-[#e8dccb] bg-white/80 px-4">
+              <summary className="cursor-pointer py-3 text-sm font-medium text-stone-800">Zelula puanlarım</summary>
+              <div className="space-y-3 pb-4">
               {isSignedIn ? (
                 <div
                   className={`rounded-xl border px-3 py-3 transition ${
@@ -840,10 +797,11 @@ export function CheckoutForm({
                   </p>
                 </div>
               )}
-            </section>
-
-            <section className="rounded-xl border border-[#e8dccb]/90 bg-white/80 p-3.5">
-              <h3 className="text-sm font-semibold text-stone-800">Hediye kartı kodu</h3>
+              </div>
+            </details>
+            <details className="rounded-xl border border-[#e8dccb] bg-white/80 px-4">
+              <summary className="cursor-pointer py-3 text-sm font-medium text-stone-800">Hediye kartı kullan</summary>
+              <div className="space-y-3 pb-4">
               <p className="mt-1 text-[11px] leading-relaxed text-stone-500">
                 Dijital hediye kartı kodunuzu girin; bakiye sipariş tutarından düşülür.
               </p>
@@ -916,16 +874,13 @@ export function CheckoutForm({
               {appliedGift && giftDraft.trim() ? (
                 <input type="hidden" name="gift_card_code" value={giftDraft.trim()} />
               ) : null}
-            </section>
-
-            <section className="space-y-2.5">
-              <h3 className="text-sm font-semibold text-stone-800">🎁 İndirim kodun var mı?</h3>
-            </section>
-
-            <details className="mt-4 rounded-lg border border-dashed border-[#e8dccb] bg-white/70 p-3">
-              <summary className="cursor-pointer text-xs font-medium text-stone-600">İndirim kodunu uygula</summary>
+              </div>
+            </details>
+            <details className="rounded-xl border border-[#e8dccb] bg-white/80 px-4">
+              <summary className="cursor-pointer py-3 text-sm font-medium text-stone-800">İndirim kodu uygula</summary>
+              <div className="space-y-3 pb-4">
               <p className="mt-2 text-[11px] leading-relaxed text-stone-500">
-                Kodunu yazıp <span className="font-medium text-stone-700">Uygula</span>ya bas. Yukarıdaki Instagram kartında adımlar var.
+                Kodunu yazıp <span className="font-medium text-stone-700">Uygula</span>ya bas.
               </p>
               <Link
                 href={instagramProfileHref}
@@ -1005,6 +960,7 @@ export function CheckoutForm({
                   ) : null}
                 </div>
               </div>
+              </div>
             </details>
             {promoError ? (
               <p className="mt-2 text-xs font-light text-stone-800" role="alert">
@@ -1018,6 +974,47 @@ export function CheckoutForm({
             ) : null}
             {appliedPromo ? <input type="hidden" name="promo_code" value={appliedPromo.code} /> : null}
 
+          <section>
+            <h2 className="text-lg font-medium text-stone-900">Sipariş özeti</h2>
+            <dl className="mt-3 space-y-2 text-sm">
+              <div className="flex justify-between text-stone-600">
+                <dt>Ürün ({lineCount})</dt>
+                <dd className="tabular-nums">{formatTry(subtotal)}</dd>
+              </div>
+              {loyaltyDiscount > 0 ? (
+                <div className="flex justify-between text-stone-600">
+                  <dt>Puan indirimi</dt>
+                  <dd className="tabular-nums">-{formatTry(loyaltyDiscount)}</dd>
+                </div>
+              ) : null}
+              {promoDiscount > 0 ? (
+                <div className="flex justify-between text-stone-600">
+                  <dt>Promo indirimi</dt>
+                  <dd className="tabular-nums">-{formatTry(promoDiscount)}</dd>
+                </div>
+              ) : null}
+              {giftDiscount > 0 ? (
+                <div className="flex justify-between text-stone-600">
+                  <dt>Hediye kartı{appliedGift?.last4 ? ` ····${appliedGift.last4}` : ""}</dt>
+                  <dd className="tabular-nums">-{formatTry(giftDiscount)}</dd>
+                </div>
+              ) : null}
+              <div className="flex justify-between text-stone-600">
+                <dt>Kargo</dt>
+                <dd className="tabular-nums">{shippingCost === 0 ? "Ücretsiz" : formatTry(shippingCost)}</dd>
+              </div>
+              <div className="flex justify-between border-t border-[#e8dccb] pt-3 text-xl font-semibold text-stone-900">
+                <dt>Toplam</dt>
+                <dd className="tabular-nums">{formatTry(payable)}</dd>
+              </div>
+            </dl>
+            <p className="mt-2 text-[12px] font-medium text-[#7a5f38]">
+              {shippingRemaining > 0
+                ? `Sadece ${formatTry(shippingRemaining)} daha ekle → ücretsiz kargo`
+                : "Ücretsiz kargo aktif"}
+            </p>
+            <p className="mt-1 text-[12px] text-stone-600">Bu alışverişten +{earnedPointsPreview} Zelula Puan kazanacaksın ✨</p>
+          </section>
             <section
               ref={legalSectionRef}
               className="rounded-xl border border-[#e7dfd4]/85 bg-[linear-gradient(180deg,#fdfbf8_0%,#f8f4ee_100%)] p-3.5 sm:p-4"
