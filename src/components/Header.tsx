@@ -1,4 +1,5 @@
 import { getDetailedCart } from "@/lib/cart";
+import { FREE_SHIPPING_THRESHOLD_TRY } from "@/lib/free-shipping";
 import { createClient } from "@/lib/supabase/server";
 import { CartDrawer } from "@/components/CartDrawer";
 import { getCartUpsellProducts } from "@/lib/storefront";
@@ -54,7 +55,7 @@ export async function Header() {
   try {
     const cookieStore = await cookies();
     const supabase = await createClient();
-    const [{ data: { user } }, { lines }] = await Promise.all([
+    const [{ data: { user } }, { lines, subtotal }] = await Promise.all([
       supabase.auth.getUser(),
       getDetailedCart(),
     ]);
@@ -95,6 +96,8 @@ export async function Header() {
               price: Number(line.product.price),
             })),
             3,
+            lines.some(({ product }) => product.product_kind !== "gift_card")
+              ? Math.max(0, FREE_SHIPPING_THRESHOLD_TRY - subtotal) : 0,
           );
     const drawerUpsellItems = upsellProducts.map((p) => ({
       id: p.id,

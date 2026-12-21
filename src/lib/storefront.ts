@@ -853,7 +853,7 @@ const COMPLEMENTARY_CATEGORY_MAP: Record<string, string[]> = {
   kolye: ["kupe", "bileklik"],
   kupe: ["kolye", "yuzuk"],
   yuzuk: ["kolye", "kupe"],
-  bileklik: ["kolye", "kupe", "bilezik"],
+  bileklik: ["kolye", "yuzuk", "kupe", "bilezik"],
   bilezik: ["kolye", "kupe", "bileklik"],
 };
 
@@ -924,7 +924,7 @@ function clamp(value: number, min = 0, max = 1) {
 }
 
 /** Curated cart upsell picks with harmony scoring + premium fallback. */
-export async function getCartUpsellProducts(cartItems: CartUpsellContextItem[], limit = 3): Promise<Product[]> {
+export async function getCartUpsellProducts(cartItems: CartUpsellContextItem[], limit = 3, remaining = 0): Promise<Product[]> {
   try {
     const supabase = await createServerClient();
     const { data } = await supabase
@@ -937,7 +937,9 @@ export async function getCartUpsellProducts(cartItems: CartUpsellContextItem[], 
       .limit(40);
 
     const excluded = new Set(cartItems.map((item) => item.id));
-    const candidates = ((data ?? []) as Product[]).filter((product) => !excluded.has(product.id));
+    const candidates = ((data ?? []) as Product[]).filter((product) =>
+      !excluded.has(product.id) && product.product_kind !== "gift_card" && Number(product.price) > 0
+    );
     if (candidates.length === 0) return [];
 
     const cartCollectionIds = new Set(
@@ -1025,6 +1027,10 @@ export async function getCartUpsellProducts(cartItems: CartUpsellContextItem[], 
           compareAtPrice > productPrice && compareAtPrice > 0 ? clamp((compareAtPrice - productPrice) / compareAtPrice, 0, 1) : 0;
         const conversionBoost = priceFitSignal * 35 + stockUrgencySignal * 20 + discountSignal * 15;
         score += Math.round(conversionBoost);
+        if (remaining > 0 && complementary && productPrice >= remaining) {
+          // Favor a close fit without displacing strong style matches with expensive items.
+          score += Math.round(150 * remaining / productPrice);
+        }
 
         return {
           product,
