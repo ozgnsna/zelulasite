@@ -35,6 +35,7 @@ import { ProductPdpShippingCard } from "@/components/product/ProductPdpShippingC
 import { ProductPdpTraitOptions } from "@/components/product/ProductPdpTraitOptions";
 import { ProductVariantProvider } from "@/components/product/ProductVariantContext";
 import { ProductSizeSelector } from "@/components/product/ProductSizeSelector";
+import { RingSizeGuide } from "@/components/product/RingSizeGuide";
 import { buildPdpShippingPromise } from "@/lib/storefront/pdp-shipping";
 import { resolvePdpTraitGroups } from "@/lib/storefront/pdp-traits";
 import { fetchProductVariants } from "@/lib/products/variants";
@@ -332,6 +333,11 @@ export default async function ProductPage({ params, searchParams }: Props) {
             </div>
 
             {variants.length > 0 ? <ProductSizeSelector title="Ölçü" /> : null}
+            {erkekLeaf === "yuzuk" && variants.some(v => ["10", "11"].includes(String(v.label).trim())) && (
+              <RingSizeGuide supportHref={getSupportWhatsAppHref(
+                `Merhaba, ${product.name} için yüzük ölçüsü konusunda yardım alabilir miyim?`
+              )} />
+            )}
 
             <AddToCartButton
               productId={product.id}
