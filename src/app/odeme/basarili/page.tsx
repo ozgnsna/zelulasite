@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { PurchaseTracker } from "@/components/analytics/PurchaseTracker";
+import { PendingPaytrRefresh, PurchaseTracker } from "@/components/analytics/PurchaseTracker";
 import { OrderSuccessReferralShare } from "@/components/referral/OrderSuccessReferralShare";
 import { zelulaPuanEarnedFromPaidOrderTotalTry } from "@/lib/loyalty/compute";
 import { ensureUserReferralCode } from "@/lib/referral/server";
@@ -166,6 +166,9 @@ export default async function PaymentSuccessPage({ searchParams }: Props) {
             yönlendirmesiyle açılır; doğrudan açıldıysa tarayıcı eklentisi, eski sekme veya dış bir bağlantı olabilir.
           </p>
         </div>
+      ) : null}
+      {order?.payment_provider === "paytr" && order.payment_status === "pending" ? (
+        <PendingPaytrRefresh key={order.id} />
       ) : null}
       {order?.payment_status === "paid" ? (
         <PurchaseTracker

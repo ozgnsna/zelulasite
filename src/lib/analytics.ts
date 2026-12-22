@@ -67,9 +67,11 @@ function marketingConsentGranted(): boolean {
 function googleAdsPurchaseSendTo(): string | null {
   const adsId = process.env.NEXT_PUBLIC_GOOGLE_ADS_ID?.trim() ?? "";
   const label = process.env.NEXT_PUBLIC_GOOGLE_ADS_PURCHASE_LABEL?.trim() ?? "";
-  if (!adsId || !label) return null;
-  if (label.includes("/")) return label;
-  return `${adsId}/${label}`;
+  if (!label) return null;
+  if (/^AW-\d+\/[A-Za-z0-9_-]+$/.test(label)) {
+    return !adsId || label.startsWith(adsId + "/") ? label : null;
+  }
+  return /^AW-\d+$/.test(adsId) && /^[A-Za-z0-9_-]+$/.test(label) ? adsId + "/" + label : null;
 }
 
 function fireGoogleAdsPurchaseConversion(params: { value: number; transaction_id: string }) {
@@ -83,6 +85,8 @@ function fireGoogleAdsPurchaseConversion(params: { value: number; transaction_id
     if (isDebug()) console.info("[ads:skipped] conversion gtag not loaded");
     return;
   }
+  const key = "ads-purchase:" + sendTo + ":" + params.transaction_id;
+  if (shouldSkipDuplicate("conversion", params, key)) return;
   const payload = {
     send_to: sendTo,
     value: params.value,
@@ -104,8 +108,12 @@ function shouldSkipDuplicate(name: string, params: EventParams, dedupe?: string)
 
   if (typeof window !== "undefined") {
     const storageKey = `zelula_analytics_${key}`;
-    if (sessionStorage.getItem(storageKey)) return true;
-    sessionStorage.setItem(storageKey, "1");
+    try {
+      if (sessionStorage.getItem(storageKey)) return true;
+      sessionStorage.setItem(storageKey, "1");
+    } catch {
+      // The in-memory set still prevents duplicates when storage is unavailable.
+    }
   }
   return false;
 }
@@ -329,6 +337,13 @@ export function trackCheckoutStep(items: AnalyticsItem[], step: "shipping" | "ca
   }
 }
 
+export async function retryAdsPurchase(params: { value: number; transaction_id: string }) {
+  if (typeof window === "undefined" || isAnalyticsExcludedPath(window.location.pathname)) return;
+  if (await shouldExcludeStorefrontAnalytics()) return;
+  configureGoogleTags();
+  fireGoogleAdsPurchaseConversion(params);
+}
+
 export function trackPurchase(params: {
   transaction_id: string;
   value: number;
@@ -345,6 +360,9 @@ export function trackPurchase(params: {
       if (isDebug()) console.info("[analytics:skipped]", "purchase", "admin session");
       return;
     }
+    if (typeof window.gtag !== "function") return;
+    configureGoogleTags();
+    fireGoogleAdsPurchaseConversion(params);
     if (shouldSkipDuplicate("purchase", params as EventParams, `purchase:${params.transaction_id}`)) {
       return;
     }
@@ -359,10 +377,7 @@ export function trackPurchase(params: {
       items: ga4Items,
     };
 
-    if (typeof window.gtag === "function") {
-      configureGoogleTags();
-      window.gtag("event", "purchase", ecommerce);
-    }
+    window.gtag("event", "purchase", ecommerce);
     if (analyticsConsentGranted()) {
       if (isDebug()) console.info("[analytics:ecommerce]", "purchase", ecommerce);
       window.dataLayer = window.dataLayer ?? [];
@@ -372,10 +387,6 @@ export function trackPurchase(params: {
       console.info("[analytics:ecommerce]", "purchase", "cookieless");
     }
 
-    fireGoogleAdsPurchaseConversion({
-      value: params.value,
-      transaction_id: params.transaction_id,
-    });
   })();
 }
 
